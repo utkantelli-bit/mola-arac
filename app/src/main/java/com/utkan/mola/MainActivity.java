@@ -15,7 +15,7 @@ import java.net.URLEncoder;
 /** Telefondaki kontrol ekranı: kanal düzenleme, YouTube arama, izinler. */
 public class MainActivity extends Activity implements ParkGuard.Listener {
 
-    private static final int REQ_LOC = 7;
+    private static final int REQ_LOC = 7, REQ_PHOTO = 8;
     private WebView web;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -47,6 +47,16 @@ public class MainActivity extends Activity implements ParkGuard.Listener {
         ParkGuard.get(this).removeListener(this);
         if (web != null) web.destroy();
         super.onDestroy();
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, android.content.Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code == REQ_PHOTO && result == RESULT_OK && data != null && data.getData() != null) {
+            boolean ok = Splash.save(this, data.getData());
+            runOnUiThread(() -> web.evaluateJavascript(
+                    "window.photoSaved && photoSaved(" + ok + ")", null));
+        }
     }
 
     @Override
@@ -88,6 +98,35 @@ public class MainActivity extends Activity implements ParkGuard.Listener {
                 return false;
             }
         }
+
+        @JavascriptInterface
+        public boolean browse(String text) {
+            String url = Urls.fromInput(text);
+            return url != null && openInCar(url);
+        }
+
+        @JavascriptInterface
+        public void watchHere(String text) {
+            final String url = Urls.fromInput(text);
+            if (url == null) return;
+            runOnUiThread(() -> startActivity(new android.content.Intent(MainActivity.this, ViewerActivity.class)
+                    .putExtra(ViewerActivity.EXTRA_URL, url)));
+        }
+
+        @JavascriptInterface
+        public void pickPhoto() {
+            runOnUiThread(() -> {
+                android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_GET_CONTENT);
+                i.setType("image/*");
+                startActivityForResult(android.content.Intent.createChooser(i, "Aracınızın fotoğrafı"), REQ_PHOTO);
+            });
+        }
+
+        @JavascriptInterface
+        public void clearPhoto() { Splash.clear(MainActivity.this); }
+
+        @JavascriptInterface
+        public String splashPhoto() { return Splash.url(MainActivity.this); }
 
         @JavascriptInterface
         public String status() {

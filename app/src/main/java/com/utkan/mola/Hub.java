@@ -15,6 +15,9 @@ public final class Hub {
     private static Browser browser;
     private static String pending;
 
+    /** Karşılama ekranı her araç bağlantısında bir kez gösterilir. */
+    public static volatile boolean splashShown;
+
     private Hub() {}
 
     public static synchronized void attach(Browser b) {

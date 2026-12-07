@@ -67,6 +67,16 @@
   </div>
 
   <div class="card">
+    <h2>🌐 Tarayıcı</h2>
+    <input id="u" placeholder="Adres yazın veya Google'da arayın" inputmode="url" enterkeyhint="go" style="width:100%">
+    <div class="row" style="margin-top:8px">
+      <button style="flex:1" onclick="browse()">🚗 Arabada aç</button>
+      <button class="ghost" style="flex:1" onclick="here(document.getElementById('u').value)">📱 Telefonda izle</button>
+    </div>
+    <p class="note">"Telefonda izle" yolcu içindir: görüntü telefonda oynar, ses arabanın hoparlöründen gelir. Araç ekranı park kilidine bağlıdır.</p>
+  </div>
+
+  <div class="card">
     <h2>▶️ YouTube'da ara</h2>
     <div class="row">
       <input id="q" placeholder="Ne izlemek istersiniz?" enterkeyhint="search">
@@ -89,6 +99,14 @@
   </div>
 
   <div class="card">
+    <h2>🚘 Karşılama ekranı</h2>
+    <div id="prev" style="height:150px;border-radius:14px;background:#0E1422 center/cover no-repeat;display:grid;place-items:center;color:#8A93AD;font-size:13px;margin-bottom:10px">Varsayılan: araç silueti</div>
+    <div class="row"><button style="flex:1" onclick="Mola.pickPhoto()">Aracımın fotoğrafını seç</button>
+      <button class="ghost" onclick="Mola.clearPhoto();preview();toast('Varsayılana döndü')">Sıfırla</button></div>
+    <p class="note">Araca bağlandığınızda 4 saniye boyunca bu fotoğraf ve "İyi akşamlar, Clio" gibi bir karşılama görünür.</p>
+  </div>
+
+  <div class="card">
     <h2>🛠️ İlk kurulum (bir kere)</h2>
     <ol>
       <li>Telefonda <b>Ayarlar → Android Auto</b>'yu açın.</li>
@@ -97,7 +115,7 @@
       <li>Android Auto ayarlarında <b>Başlatıcıyı özelleştir</b> bölümünde <b>Mola</b>'yı açık bırakın.</li>
       <li>Telefonu arabaya yeniden bağlayın, Mola araç ekranındaki uygulamalar arasında çıkar.</li>
     </ol>
-    <p class="note">Araçta: ⌂ ana sayfa · ← geri · 📺 kanallar. Sayfayı kaydırmak için ekranı parmağınızla sürükleyin.</p>
+    <p class="note">Araçta: ⌂ ana sayfa · ← geri · 📺 kanallar · 🔍 adres çubuğu. Sayfayı kaydırmak için ekranı parmağınızla sürükleyin.</p>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -117,10 +135,11 @@
       var r=document.createElement('div'); r.className='ch';
       r.innerHTML='<div class="badge" style="background:'+esc(ch.color)+'">'+esc(initials(ch.name))+'</div>'
         +'<div class="info"><div class="n">'+esc(ch.name)+'</div><div class="u">'+esc(ch.url)+'</div></div>'
-        +'<button class="small">Aç</button><button class="x" aria-label="Sil">×</button>';
+        +'<button class="small">🚗</button><button class="small ghost">📱</button><button class="x" aria-label="Sil">×</button>';
       var b=r.querySelectorAll('button');
       b[0].onclick=function(){ sent(Mola.openInCar(ch.url)); };
-      b[1].onclick=function(){ if(confirmDel(ch.name)){ l.splice(i,1); save(l); } };
+      b[1].onclick=function(){ here(ch.url); };
+      b[2].onclick=function(){ if(confirmDel(ch.name)){ l.splice(i,1); save(l); } };
       box.appendChild(r);
     });
   }
@@ -135,6 +154,12 @@
     toast('Eklendi ✓');
   }
   function resetCh(){ Mola.resetChannels(); render(); toast('Varsayılan kanallar geri geldi'); }
+  function browse(){ var v=document.getElementById('u').value.trim(); if(!v) return; sent(Mola.browse(v)); }
+  function here(v){ v=(v||'').trim(); if(!v){ toast('Bir adres yazın'); return; } Mola.watchHere(v); }
+  document.getElementById('u').addEventListener('keydown',function(e){ if(e.key==='Enter') browse(); });
+  function preview(){ var u=Mola.splashPhoto(), p=document.getElementById('prev');
+    if(u){ p.style.backgroundImage='url("'+u+'")'; p.textContent=''; } else { p.style.backgroundImage=''; p.textContent='Varsayılan: araç silueti'; } }
+  window.photoSaved=function(ok){ preview(); toast(ok?'Karşılama fotoğrafı kaydedildi ✓':'Fotoğraf okunamadı'); };
   function search(){ var q=document.getElementById('q').value.trim(); if(!q) return; sent(Mola.searchYoutube(q)); }
   document.getElementById('q').addEventListener('keydown',function(e){ if(e.key==='Enter') search(); });
   function colors(){
@@ -151,7 +176,7 @@
     else setPill('sPark','ok','Park halinde');
     document.getElementById('locCard').style.display = s.loc ? 'none' : 'block';
   }
-  render(); colors(); refresh(); setInterval(refresh, 2000);
+  render(); colors(); preview(); refresh(); setInterval(refresh, 2000);
 </script>
 </body>
 </html>

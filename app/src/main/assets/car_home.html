@@ -5,71 +5,137 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Mola</title>
 <style>
-  :root { --bg:#0B0F1A; --card:#151B2D; --text:#F4F6FB; --muted:#8A93AD; --accent:#FF7A45; }
+  :root { --bg:#07090F; --card:rgba(255,255,255,.06); --line:rgba(255,255,255,.08);
+          --text:#F4F6FB; --muted:#8A93AD; --accent:#FF7A45; --pink:#E0245E; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   html,body { height:100%; }
   body {
-    font-family: "Google Sans", Roboto, system-ui, sans-serif;
-    color:var(--text);
+    font-family:"Google Sans", Roboto, system-ui, sans-serif; color:var(--text); overflow:hidden;
     background:
-      radial-gradient(circle at 12% 0%, rgba(255,122,69,.22), transparent 45%),
-      radial-gradient(circle at 100% 100%, rgba(224,36,94,.18), transparent 50%),
+      radial-gradient(1200px 600px at 10% -10%, rgba(255,122,69,.20), transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, rgba(224,36,94,.16), transparent 60%),
       var(--bg);
-    overflow:hidden;
-    display:flex; flex-direction:column;
-    padding: 3.2vh 3vw;
+    display:flex; flex-direction:column; padding:3.2vh 3vw;
   }
+
+  /* ---------- Karşılama ---------- */
+  #splash { position:fixed; inset:0; z-index:10; background:#05070C; display:flex; align-items:center; justify-content:center;
+            transition:opacity .9s ease, visibility .9s; }
+  #splash.hide { opacity:0; visibility:hidden; }
+  #splash .photo { position:absolute; inset:0; background-size:cover; background-position:center; opacity:0;
+                   transform:scale(1.08); animation:kb 4.2s ease-out forwards; }
+  #splash .photo::after { content:""; position:absolute; inset:0;
+                   background:linear-gradient(180deg, rgba(5,7,12,.15) 0%, rgba(5,7,12,.25) 50%, rgba(5,7,12,.92) 100%); }
+  @keyframes kb { 0%{opacity:0; transform:scale(1.10)} 25%{opacity:1} 100%{opacity:1; transform:scale(1.0)} }
+  #splash .car { width:62vw; max-width:900px; opacity:0; animation:drive 1.6s cubic-bezier(.2,.8,.2,1) .2s forwards; }
+  @keyframes drive { from{opacity:0; transform:translateX(-18vw)} to{opacity:1; transform:none} }
+  .lamp { animation:lamp 1.2s ease 1.3s both; }
+  @keyframes lamp { 0%{opacity:0} 30%{opacity:1} 45%{opacity:.3} 100%{opacity:1} }
+  #splash .greet { position:absolute; left:0; right:0; bottom:9vh; text-align:center; opacity:0; animation:up .9s ease 1.1s forwards; }
+  #splash .greet h1 { font-size:7vh; font-weight:300; letter-spacing:.02em; }
+  #splash .greet h1 b { font-weight:700; background:linear-gradient(90deg,#fff,#FFC2A8); -webkit-background-clip:text; color:transparent; }
+  #splash .greet p { color:#B8C0D9; font-size:2.6vh; margin-top:1.2vh; letter-spacing:.3em; text-transform:uppercase; }
+  @keyframes up { from{opacity:0; transform:translateY(3vh)} to{opacity:1; transform:none} }
+  #splash .bar { position:absolute; bottom:5vh; left:50%; width:14vw; height:.5vh; margin-left:-7vw; border-radius:1vh;
+                 background:rgba(255,255,255,.12); overflow:hidden; }
+  #splash .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--pink)); animation:load 3.6s linear forwards; }
+  @keyframes load { to{ width:100% } }
+
+  /* ---------- Ana ekran ---------- */
   header { display:flex; align-items:center; justify-content:space-between; margin-bottom:3vh; }
   .brand { display:flex; align-items:center; gap:1.4vw; }
-  .logo {
-    width:7vh; height:7vh; border-radius:2vh;
-    background:linear-gradient(135deg,#FF7A45,#E0245E);
-    display:grid; place-items:center; font-size:3.6vh; box-shadow:0 1vh 3vh rgba(224,36,94,.35);
-  }
-  .brand h1 { font-size:4.4vh; font-weight:700; letter-spacing:.02em; }
-  .brand p { color:var(--muted); font-size:2.3vh; margin-top:.3vh; }
+  .logo { width:7vh; height:7vh; border-radius:2vh; display:grid; place-items:center; font-size:3.6vh;
+          background:linear-gradient(135deg,var(--accent),var(--pink)); box-shadow:0 1vh 3vh rgba(224,36,94,.35); }
+  .brand h1 { font-size:4.2vh; font-weight:700; }
+  .brand p { color:var(--muted); font-size:2.2vh; margin-top:.3vh; }
   .clock { text-align:right; }
-  .clock .t { font-size:6vh; font-weight:300; line-height:1; }
+  .clock .t { font-size:6vh; font-weight:300; line-height:1; font-variant-numeric:tabular-nums; }
   .clock .d { color:var(--muted); font-size:2.2vh; margin-top:.6vh; }
   main { flex:1; overflow-y:auto; scrollbar-width:none; padding-bottom:2vh; }
   main::-webkit-scrollbar { display:none; }
+  .search { display:flex; align-items:center; gap:1.2vw; height:9vh; padding:0 2vw; margin-bottom:2.6vh;
+            border-radius:4.5vh; background:var(--card); border:1px solid var(--line); color:var(--muted); font-size:2.6vh;
+            text-decoration:none; backdrop-filter:blur(10px); }
+  .search svg { width:3.4vh; height:3.4vh; fill:var(--muted); flex:none; }
+  .search span b { color:var(--text); font-weight:500; }
   .grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:2.2vh 1.6vw; }
-  .tile {
-    position:relative; overflow:hidden;
-    height:22vh; border-radius:2.6vh; padding:2.4vh 1.6vw;
-    background:var(--card); text-decoration:none; color:var(--text);
-    display:flex; flex-direction:column; justify-content:flex-end;
-    border:1px solid rgba(255,255,255,.06);
-    transition:transform .12s ease;
-  }
+  .tile { position:relative; overflow:hidden; height:22vh; border-radius:2.8vh; padding:2.4vh 1.6vw; text-decoration:none;
+          color:var(--text); background:var(--card); border:1px solid var(--line); display:flex; flex-direction:column;
+          justify-content:flex-end; transition:transform .12s ease; }
   .tile:active { transform:scale(.96); }
-  .tile .glow { position:absolute; inset:0; opacity:.85; }
-  .tile .badge {
-    position:absolute; top:2.2vh; left:1.6vw;
-    width:6.5vh; height:6.5vh; border-radius:1.8vh;
-    display:grid; place-items:center; font-weight:800; font-size:2.6vh;
-    background:rgba(255,255,255,.18); backdrop-filter:blur(4px);
-  }
+  .tile .glow { position:absolute; inset:0; opacity:.9; }
+  .tile .shine { position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,255,255,.10), transparent 40%); }
+  .tile .badge { position:absolute; top:2.2vh; left:1.6vw; width:6.5vh; height:6.5vh; border-radius:1.8vh; display:grid;
+                 place-items:center; font-weight:800; font-size:2.5vh; background:rgba(255,255,255,.18); }
   .tile .name { position:relative; font-size:3vh; font-weight:700; text-shadow:0 .3vh 1vh rgba(0,0,0,.4); }
   .tile .sub { position:relative; font-size:1.9vh; opacity:.85; margin-top:.4vh; }
   .tile.big { grid-column:span 2; }
   .tile.big .name { font-size:4.2vh; }
-  .hint { color:var(--muted); font-size:2vh; text-align:center; margin-top:2.6vh; }
+  .hint { color:var(--muted); font-size:1.9vh; text-align:center; margin-top:2.6vh; }
 </style>
 </head>
 <body>
+  <!-- Karşılama -->
+  <div id="splash" class="hide">
+    <div class="photo" id="photo" style="display:none"></div>
+    <svg class="car" id="car" viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FF8A5B"/><stop offset=".55" stop-color="#E0245E"/><stop offset="1" stop-color="#7A0F33"/>
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2B3550"/><stop offset="1" stop-color="#0E1422"/>
+        </linearGradient>
+        <radialGradient id="beam" cx="0" cy=".5" r="1">
+          <stop offset="0" stop-color="#FFF3D6" stop-opacity=".55"/><stop offset="1" stop-color="#FFF3D6" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <ellipse cx="450" cy="262" rx="380" ry="16" fill="#000" opacity=".55" filter="url(#blur)"/>
+      <!-- far ışığı -->
+      <path class="lamp" d="M812,170 L900,120 L900,240 Z" fill="url(#beam)"/>
+      <!-- gövde: genel bir hatchback silueti -->
+      <path d="M95,205 C92,180 102,160 130,152 L250,132 C300,96 360,70 450,64 L560,62 C620,62 660,80 700,112
+               L770,140 C805,148 822,166 824,192 L826,212 C826,224 818,232 806,232 L720,232
+               A62,62 0 0 0 596,232 L330,232 A62,62 0 0 0 206,232 L118,232 C104,232 96,222 95,205 Z" fill="url(#body)"/>
+      <!-- camlar -->
+      <path d="M290,134 C330,104 380,86 445,82 L470,82 L470,136 Z" fill="url(#glass)"/>
+      <path d="M488,82 L556,80 C600,80 632,94 664,122 L668,136 L488,136 Z" fill="url(#glass)"/>
+      <!-- çizgiler -->
+      <path d="M140,176 L800,170" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>
+      <path d="M478,82 L478,226" stroke="rgba(0,0,0,.25)" stroke-width="3"/>
+      <!-- stop ve far -->
+      <path d="M100,168 C104,160 116,156 128,156 L128,180 L100,182 Z" fill="#FF2D55"/>
+      <path class="lamp" d="M770,150 C796,154 812,164 816,176 L776,176 Z" fill="#FFF3D6"/>
+      <!-- tekerlekler -->
+      <g fill="#0B0E16" stroke="#3A4462" stroke-width="5">
+        <circle cx="268" cy="232" r="50"/><circle cx="658" cy="232" r="50"/>
+      </g>
+      <g fill="none" stroke="#8A93AD" stroke-width="4">
+        <circle cx="268" cy="232" r="26"/><circle cx="658" cy="232" r="26"/>
+      </g>
+    </svg>
+    <div class="greet">
+      <h1 id="hello">İyi yolculuklar, <b>Clio</b></h1>
+      <p>Mola · keyifli molalar</p>
+    </div>
+    <div class="bar"><i></i></div>
+  </div>
+
   <header>
     <div class="brand">
       <div class="logo">☕</div>
-      <div>
-        <h1>Mola</h1>
-        <p>Park halindeyken iyi seyirler</p>
-      </div>
+      <div><h1>Mola</h1><p>Park halindeyken iyi seyirler</p></div>
     </div>
     <div class="clock"><div class="t" id="t">--:--</div><div class="d" id="d"></div></div>
   </header>
-  <main><div class="grid" id="grid"></div>
-    <p class="hint">Aramak için telefondaki Mola uygulamasını kullanın · Üstteki ⌂ ana sayfaya döner</p>
+  <main>
+    <a class="search" href="https://www.google.com">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span><b>Google</b> · Adres yazmak için üstteki 🔍 düğmesine dokunun</span>
+    </a>
+    <div class="grid" id="grid"></div>
+    <p class="hint">⌂ ana sayfa · ← geri · 📺 kanallar · 🔍 adres çubuğu · Kaydırmak için sürükleyin</p>
   </main>
 <script>
   function initials(n){ return n.replace(/\(.*\)/,'').trim().split(/\s+/).map(function(w){return w[0]}).join('').slice(0,3).toUpperCase(); }
@@ -83,10 +149,9 @@
       a.className='tile'+(i===0?' big':'');
       a.href=ch.url;
       var c = /^#[0-9a-fA-F]{6}$/.test(ch.color) ? ch.color : '#FF7A45';
-      a.innerHTML='<div class="glow" style="background:linear-gradient(140deg,'+c+' 0%, '+c+'55 55%, transparent 100%)"></div>'
+      a.innerHTML='<div class="glow" style="background:linear-gradient(140deg,'+c+' 0%, '+c+'55 55%, transparent 100%)"></div><div class="shine"></div>'
         +'<div class="badge">'+esc(initials(ch.name))+'</div>'
-        +'<div class="name">'+esc(ch.name)+'</div>'
-        +'<div class="sub">'+esc(host(ch.url))+'</div>';
+        +'<div class="name">'+esc(ch.name)+'</div><div class="sub">'+esc(host(ch.url))+'</div>';
       g.appendChild(a);
     });
   }
@@ -97,7 +162,22 @@
     document.getElementById('t').textContent=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);
     document.getElementById('d').textContent=n.getDate()+' '+months[n.getMonth()]+' '+days[n.getDay()];
   }
-  render(); tick(); setInterval(tick, 10000);
+  function splash(){
+    var show=false; try { show = window.Mola && Mola.takeSplash(); } catch(e){}
+    if(!show) return;
+    var h=new Date().getHours();
+    var word = h<6 ? 'İyi geceler' : h<12 ? 'Günaydın' : h<18 ? 'İyi günler' : h<22 ? 'İyi akşamlar' : 'İyi geceler';
+    document.getElementById('hello').innerHTML = word+', <b>Clio</b>';
+    var url=''; try { url = Mola.splashPhoto(); } catch(e){}
+    if(url){
+      var p=document.getElementById('photo'); p.style.backgroundImage='url("'+url+'")'; p.style.display='block';
+      document.getElementById('car').style.display='none';
+    }
+    var s=document.getElementById('splash'); s.classList.remove('hide');
+    setTimeout(function(){ s.classList.add('hide'); }, 4000);
+    s.onclick=function(){ s.classList.add('hide'); };
+  }
+  splash(); render(); tick(); setInterval(tick, 10000);
 </script>
 </body>
 </html>

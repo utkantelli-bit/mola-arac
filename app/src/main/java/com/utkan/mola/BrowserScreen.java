@@ -65,6 +65,7 @@ public class BrowserScreen extends Screen implements SurfaceCallback, Hub.Browse
 
     BrowserScreen(@NonNull CarContext ctx) {
         super(ctx);
+        Hub.splashShown = false;
         ctx.getCarService(AppManager.class).setSurfaceCallback(this);
         getLifecycle().addObserver(new DefaultLifecycleObserver() {
             @Override
@@ -105,6 +106,10 @@ public class BrowserScreen extends Screen implements SurfaceCallback, Hub.Browse
                 .addAction(new Action.Builder()
                         .setIcon(icon(R.drawable.ic_tv))
                         .setOnClickListener(() -> getScreenManager().push(new ChannelScreen(getCarContext())))
+                        .build())
+                .addAction(new Action.Builder()
+                        .setIcon(icon(R.drawable.ic_search))
+                        .setOnClickListener(() -> getScreenManager().push(new AddressScreen(getCarContext())))
                         .build())
                 .build();
         ActionStrip mapStrip = new ActionStrip.Builder()
@@ -387,5 +392,16 @@ public class BrowserScreen extends Screen implements SurfaceCallback, Hub.Browse
 
         @JavascriptInterface
         public String channels() { return ChannelStore.json(ctx); }
+
+        /** Karşılama gösterilmeli mi? (bağlantı başına bir kez) */
+        @JavascriptInterface
+        public boolean takeSplash() {
+            if (Hub.splashShown) return false;
+            Hub.splashShown = true;
+            return true;
+        }
+
+        @JavascriptInterface
+        public String splashPhoto() { return Splash.url(ctx); }
     }
 }
