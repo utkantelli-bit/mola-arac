@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mola</title>
+<style>
+  :root { --bg:#0B0F1A; --card:#151B2D; --card2:#1C2440; --text:#F4F6FB; --muted:#8A93AD;
+          --accent:#FF7A45; --pink:#E0245E; --ok:#34D399; --warn:#FBBF24; --bad:#F87171; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { font-family:Roboto, system-ui, sans-serif; color:var(--text); padding:20px 16px 40px;
+         background: radial-gradient(circle at 0% 0%, rgba(255,122,69,.20), transparent 40%), var(--bg); min-height:100vh; }
+  .hero { display:flex; align-items:center; gap:14px; margin:6px 0 22px; }
+  .logo { width:54px; height:54px; border-radius:16px; display:grid; place-items:center; font-size:28px;
+          background:linear-gradient(135deg,var(--accent),var(--pink)); box-shadow:0 8px 24px rgba(224,36,94,.35); }
+  .hero h1 { font-size:26px; } .hero p { color:var(--muted); font-size:14px; margin-top:2px; }
+  .status { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+  .pill { background:var(--card); border-radius:16px; padding:14px; border:1px solid rgba(255,255,255,.06); }
+  .pill .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .pill .v { font-size:16px; font-weight:600; margin-top:6px; display:flex; align-items:center; gap:8px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--muted); flex:none; }
+  .ok .dot { background:var(--ok); box-shadow:0 0 10px var(--ok); }
+  .warn .dot { background:var(--warn); } .bad .dot { background:var(--bad); }
+  .card { background:var(--card); border-radius:20px; padding:16px; margin-bottom:16px; border:1px solid rgba(255,255,255,.06); }
+  .card h2 { font-size:17px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .row { display:flex; gap:8px; }
+  input { flex:1; min-width:0; background:var(--card2); border:1px solid rgba(255,255,255,.08); color:var(--text);
+          border-radius:12px; padding:13px 14px; font-size:16px; outline:none; }
+  input:focus { border-color:var(--accent); }
+  button { border:0; border-radius:12px; padding:13px 16px; font-size:15px; font-weight:600; color:#fff; cursor:pointer;
+           background:linear-gradient(135deg,var(--accent),var(--pink)); }
+  button.ghost { background:var(--card2); color:var(--text); }
+  button.small { padding:9px 12px; font-size:13px; }
+  button:active { opacity:.8; }
+  .ch { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid rgba(255,255,255,.06); }
+  .ch:first-of-type { border-top:0; }
+  .badge { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-weight:800; font-size:14px; flex:none; }
+  .ch .info { flex:1; min-width:0; }
+  .ch .n { font-weight:600; } .ch .u { color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ch .x { background:none; color:var(--muted); font-size:20px; padding:6px 8px; }
+  .add { display:grid; gap:8px; margin-top:12px; }
+  .colors { display:flex; gap:8px; flex-wrap:wrap; }
+  .sw { width:30px; height:30px; border-radius:50%; border:2px solid transparent; }
+  .sw.on { border-color:#fff; }
+  ol { padding-left:20px; color:#C9CFE2; font-size:14px; line-height:1.6; }
+  ol b { color:var(--text); }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(120px); background:#26304F; color:#fff;
+           padding:12px 18px; border-radius:14px; font-size:14px; transition:transform .25s ease; max-width:90%; text-align:center; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  .note { color:var(--muted); font-size:12px; margin-top:10px; line-height:1.5; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="logo">☕</div>
+    <div><h1>Mola</h1><p>Molada YouTube ve TV, arabanın ekranında</p></div>
+  </div>
+
+  <div class="status">
+    <div class="pill" id="sCar"><div class="k">Araç</div><div class="v"><span class="dot"></span><span>—</span></div></div>
+    <div class="pill" id="sPark"><div class="k">Park kilidi</div><div class="v"><span class="dot"></span><span>—</span></div></div>
+  </div>
+  <div class="card" id="locCard" style="display:none">
+    <h2>📍 Konum izni gerekli</h2>
+    <p class="note" style="margin:0 0 12px">Park kilidi aracın durduğunu GPS hızından anlar. İzin vermezseniz araç ekranında video açılmaz.</p>
+    <button onclick="Mola.requestLocation()">İzin ver</button>
+  </div>
+
+  <div class="card">
+    <h2>▶️ YouTube'da ara</h2>
+    <div class="row">
+      <input id="q" placeholder="Ne izlemek istersiniz?" enterkeyhint="search">
+      <button onclick="search()">Ara</button>
+    </div>
+    <p class="note">Sonuçlar arabanın ekranında açılır.</p>
+  </div>
+
+  <div class="card">
+    <h2>📺 Kanallar</h2>
+    <div id="list"></div>
+    <div class="add">
+      <input id="nName" placeholder="Kanal adı (ör. Habertürk)">
+      <input id="nUrl" placeholder="https://… canlı yayın adresi" inputmode="url">
+      <div class="colors" id="colors"></div>
+      <div class="row"><button style="flex:1" onclick="addCh()">Kanal ekle</button>
+        <button class="ghost" onclick="resetCh()">Varsayılanlar</button></div>
+    </div>
+    <p class="note">Bazı kanallar şifreli (DRM) yayın ya da üyelik isteyebilir, bunlar açılmayabilir.</p>
+  </div>
+
+  <div class="card">
+    <h2>🛠️ İlk kurulum (bir kere)</h2>
+    <ol>
+      <li>Telefonda <b>Ayarlar → Android Auto</b>'yu açın.</li>
+      <li>En alttaki <b>Sürüm</b> yazısına 10 kez dokunun, çıkan uyarıyı onaylayın.</li>
+      <li>Sağ üstteki <b>⋮</b> menüsünden <b>Geliştirici ayarları</b>'nı açın, <b>Bilinmeyen kaynaklar</b>'ı işaretleyin.</li>
+      <li>Android Auto ayarlarında <b>Başlatıcıyı özelleştir</b> bölümünde <b>Mola</b>'yı açık bırakın.</li>
+      <li>Telefonu arabaya yeniden bağlayın, Mola araç ekranındaki uygulamalar arasında çıkar.</li>
+    </ol>
+    <p class="note">Araçta: ⌂ ana sayfa · ← geri · 📺 kanallar. Sayfayı kaydırmak için ekranı parmağınızla sürükleyin.</p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  var PALETTE=['#FF0033','#FF7A45','#FDD835','#43A047','#00ACC1','#1E88E5','#3949AB','#8E24AA'];
+  var pick=PALETTE[1];
+  function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+  function initials(n){ return n.replace(/\(.*\)/,'').trim().split(/\s+/).map(function(w){return w[0]}).join('').slice(0,3).toUpperCase(); }
+  function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('show')},2600); }
+  function load(){ try { return JSON.parse(Mola.channels()); } catch(e){ return []; } }
+  function save(l){ if(!Mola.saveChannels(JSON.stringify(l))) toast('Kaydedilemedi'); render(); }
+  function sent(ok){ toast(ok ? 'Arabanın ekranında açıldı ✓' : 'Araç bağlı değil, bağlanınca açılacak'); }
+  function render(){
+    var l=load(), box=document.getElementById('list'); box.innerHTML='';
+    l.forEach(function(ch,i){
+      var r=document.createElement('div'); r.className='ch';
+      r.innerHTML='<div class="badge" style="background:'+esc(ch.color)+'">'+esc(initials(ch.name))+'</div>'
+        +'<div class="info"><div class="n">'+esc(ch.name)+'</div><div class="u">'+esc(ch.url)+'</div></div>'
+        +'<button class="small">Aç</button><button class="x" aria-label="Sil">×</button>';
+      var b=r.querySelectorAll('button');
+      b[0].onclick=function(){ sent(Mola.openInCar(ch.url)); };
+      b[1].onclick=function(){ if(confirmDel(ch.name)){ l.splice(i,1); save(l); } };
+      box.appendChild(r);
+    });
+  }
+  var delArm=null;
+  function confirmDel(n){ if(delArm===n){ delArm=null; return true; } delArm=n; toast('Silmek için × işaretine tekrar dokunun'); setTimeout(function(){delArm=null},3000); return false; }
+  function addCh(){
+    var n=document.getElementById('nName').value.trim(), u=document.getElementById('nUrl').value.trim();
+    if(!n){ toast('Kanal adını yazın'); return; }
+    if(!/^https:\/\//.test(u)){ toast('Adres https:// ile başlamalı'); return; }
+    var l=load(); l.push({name:n,url:u,color:pick}); save(l);
+    document.getElementById('nName').value=''; document.getElementById('nUrl').value='';
+    toast('Eklendi ✓');
+  }
+  function resetCh(){ Mola.resetChannels(); render(); toast('Varsayılan kanallar geri geldi'); }
+  function search(){ var q=document.getElementById('q').value.trim(); if(!q) return; sent(Mola.searchYoutube(q)); }
+  document.getElementById('q').addEventListener('keydown',function(e){ if(e.key==='Enter') search(); });
+  function colors(){
+    var c=document.getElementById('colors'); c.innerHTML='';
+    PALETTE.forEach(function(p){ var s=document.createElement('div'); s.className='sw'+(p===pick?' on':''); s.style.background=p;
+      s.onclick=function(){ pick=p; colors(); }; c.appendChild(s); });
+  }
+  function setPill(id, cls, text){ var e=document.getElementById(id); e.className='pill '+cls; e.querySelector('.v span:last-child').textContent=text; }
+  function refresh(){
+    var s={}; try { s=JSON.parse(Mola.status()); } catch(e){}
+    setPill('sCar', s.car?'ok':'warn', s.car?'Bağlı':'Bağlı değil');
+    if(!s.loc) setPill('sPark','bad','İzin yok');
+    else if(s.moving) setPill('sPark','warn','Hareket · '+s.speed+' km/s');
+    else setPill('sPark','ok','Park halinde');
+    document.getElementById('locCard').style.display = s.loc ? 'none' : 'block';
+  }
+  render(); colors(); refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

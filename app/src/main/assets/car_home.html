@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Mola</title>
+<style>
+  :root { --bg:#0B0F1A; --card:#151B2D; --text:#F4F6FB; --muted:#8A93AD; --accent:#FF7A45; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body {
+    font-family: "Google Sans", Roboto, system-ui, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(circle at 12% 0%, rgba(255,122,69,.22), transparent 45%),
+      radial-gradient(circle at 100% 100%, rgba(224,36,94,.18), transparent 50%),
+      var(--bg);
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    padding: 3.2vh 3vw;
+  }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:3vh; }
+  .brand { display:flex; align-items:center; gap:1.4vw; }
+  .logo {
+    width:7vh; height:7vh; border-radius:2vh;
+    background:linear-gradient(135deg,#FF7A45,#E0245E);
+    display:grid; place-items:center; font-size:3.6vh; box-shadow:0 1vh 3vh rgba(224,36,94,.35);
+  }
+  .brand h1 { font-size:4.4vh; font-weight:700; letter-spacing:.02em; }
+  .brand p { color:var(--muted); font-size:2.3vh; margin-top:.3vh; }
+  .clock { text-align:right; }
+  .clock .t { font-size:6vh; font-weight:300; line-height:1; }
+  .clock .d { color:var(--muted); font-size:2.2vh; margin-top:.6vh; }
+  main { flex:1; overflow-y:auto; scrollbar-width:none; padding-bottom:2vh; }
+  main::-webkit-scrollbar { display:none; }
+  .grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:2.2vh 1.6vw; }
+  .tile {
+    position:relative; overflow:hidden;
+    height:22vh; border-radius:2.6vh; padding:2.4vh 1.6vw;
+    background:var(--card); text-decoration:none; color:var(--text);
+    display:flex; flex-direction:column; justify-content:flex-end;
+    border:1px solid rgba(255,255,255,.06);
+    transition:transform .12s ease;
+  }
+  .tile:active { transform:scale(.96); }
+  .tile .glow { position:absolute; inset:0; opacity:.85; }
+  .tile .badge {
+    position:absolute; top:2.2vh; left:1.6vw;
+    width:6.5vh; height:6.5vh; border-radius:1.8vh;
+    display:grid; place-items:center; font-weight:800; font-size:2.6vh;
+    background:rgba(255,255,255,.18); backdrop-filter:blur(4px);
+  }
+  .tile .name { position:relative; font-size:3vh; font-weight:700; text-shadow:0 .3vh 1vh rgba(0,0,0,.4); }
+  .tile .sub { position:relative; font-size:1.9vh; opacity:.85; margin-top:.4vh; }
+  .tile.big { grid-column:span 2; }
+  .tile.big .name { font-size:4.2vh; }
+  .hint { color:var(--muted); font-size:2vh; text-align:center; margin-top:2.6vh; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">☕</div>
+      <div>
+        <h1>Mola</h1>
+        <p>Park halindeyken iyi seyirler</p>
+      </div>
+    </div>
+    <div class="clock"><div class="t" id="t">--:--</div><div class="d" id="d"></div></div>
+  </header>
+  <main><div class="grid" id="grid"></div>
+    <p class="hint">Aramak için telefondaki Mola uygulamasını kullanın · Üstteki ⌂ ana sayfaya döner</p>
+  </main>
+<script>
+  function initials(n){ return n.replace(/\(.*\)/,'').trim().split(/\s+/).map(function(w){return w[0]}).join('').slice(0,3).toUpperCase(); }
+  function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+  function host(u){ try { return new URL(u).hostname.replace(/^www\./,''); } catch(e){ return ''; } }
+  function render(){
+    var list=[]; try { list = JSON.parse(window.Mola ? Mola.channels() : '[]'); } catch(e){}
+    var g=document.getElementById('grid'); g.innerHTML='';
+    list.forEach(function(ch, i){
+      var a=document.createElement('a');
+      a.className='tile'+(i===0?' big':'');
+      a.href=ch.url;
+      var c = /^#[0-9a-fA-F]{6}$/.test(ch.color) ? ch.color : '#FF7A45';
+      a.innerHTML='<div class="glow" style="background:linear-gradient(140deg,'+c+' 0%, '+c+'55 55%, transparent 100%)"></div>'
+        +'<div class="badge">'+esc(initials(ch.name))+'</div>'
+        +'<div class="name">'+esc(ch.name)+'</div>'
+        +'<div class="sub">'+esc(host(ch.url))+'</div>';
+      g.appendChild(a);
+    });
+  }
+  var days=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  var months=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  function tick(){
+    var n=new Date();
+    document.getElementById('t').textContent=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);
+    document.getElementById('d').textContent=n.getDate()+' '+months[n.getMonth()]+' '+days[n.getDay()];
+  }
+  render(); tick(); setInterval(tick, 10000);
+</script>
+</body>
+</html>
