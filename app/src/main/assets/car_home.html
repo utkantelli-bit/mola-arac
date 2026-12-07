@@ -81,7 +81,7 @@
     <svg class="car" id="car" viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#FF8A5B"/><stop offset=".55" stop-color="#E0245E"/><stop offset="1" stop-color="#7A0F33"/>
+          <stop offset="0" stop-color="#F0405A"/><stop offset=".5" stop-color="#C4122F"/><stop offset="1" stop-color="#5E0716"/>
         </linearGradient>
         <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#2B3550"/><stop offset="1" stop-color="#0E1422"/>
@@ -94,26 +94,39 @@
       <ellipse cx="450" cy="262" rx="380" ry="16" fill="#000" opacity=".55" filter="url(#blur)"/>
       <!-- far ışığı -->
       <path class="lamp" d="M812,170 L900,120 L900,240 Z" fill="url(#beam)"/>
-      <!-- gövde: genel bir hatchback silueti -->
-      <path d="M95,205 C92,180 102,160 130,152 L250,132 C300,96 360,70 450,64 L560,62 C620,62 660,80 700,112
-               L770,140 C805,148 822,166 824,192 L826,212 C826,224 818,232 806,232 L720,232
-               A62,62 0 0 0 596,232 L330,232 A62,62 0 0 0 206,232 L118,232 C104,232 96,222 95,205 Z" fill="url(#body)"/>
+      <!-- gövde: sportif hatchback silueti (özgün çizim) -->
+      <path d="M150,206 C146,180 150,156 168,140 L196,100 C246,64 330,50 420,50 C490,50 548,62 604,104
+               L742,136 C796,144 824,164 830,190 L832,212 C832,224 824,232 812,232 L720,232
+               A62,62 0 0 0 596,232 L330,232 A62,62 0 0 0 206,232 L168,232 C156,232 150,222 150,206 Z" fill="url(#body)"/>
+      <!-- siyah tavan -->
+      <path d="M206,90 C254,60 334,52 420,52 C486,52 540,62 590,94 C530,80 470,76 420,76 C340,76 270,82 206,90 Z" fill="#141826"/>
       <!-- camlar -->
-      <path d="M290,134 C330,104 380,86 445,82 L470,82 L470,136 Z" fill="url(#glass)"/>
-      <path d="M488,82 L556,80 C600,80 632,94 664,122 L668,136 L488,136 Z" fill="url(#glass)"/>
-      <!-- çizgiler -->
-      <path d="M140,176 L800,170" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>
-      <path d="M478,82 L478,226" stroke="rgba(0,0,0,.25)" stroke-width="3"/>
-      <!-- stop ve far -->
-      <path d="M100,168 C104,160 116,156 128,156 L128,180 L100,182 Z" fill="#FF2D55"/>
-      <path class="lamp" d="M770,150 C796,154 812,164 816,176 L776,176 Z" fill="#FFF3D6"/>
+      <path d="M214,126 L232,100 C268,86 316,82 382,82 L382,128 Z" fill="url(#glass)"/>
+      <path d="M400,82 C470,82 520,88 566,106 L580,124 L400,126 Z" fill="url(#glass)"/>
+      <!-- omuz çizgisi ve kapı -->
+      <path d="M168,168 C320,158 560,154 812,166" stroke="rgba(255,255,255,.35)" stroke-width="2.5" fill="none"/>
+      <path d="M212,200 C400,196 560,196 760,204" stroke="rgba(0,0,0,.18)" stroke-width="2" fill="none"/>
+      <path d="M391,82 L391,226" stroke="rgba(0,0,0,.28)" stroke-width="3"/>
+      <path d="M560,150 l26,0" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-linecap="round"/>
+      <!-- ayna -->
+      <path d="M582,120 C594,114 610,116 616,126 L588,130 Z" fill="#141826"/>
+      <!-- stop lambası -->
+      <path d="M152,152 C156,144 166,138 182,136 L180,158 L150,164 Z" fill="#FF2D55"/>
+      <!-- ince LED far ve gündüz ışığı -->
+      <path class="lamp" d="M772,150 C798,154 816,162 826,174 L798,172 Z" fill="#FFF3D6"/>
+      <path class="lamp" d="M792,184 L826,186 M800,196 L830,192" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round"/>
       <!-- tekerlekler -->
       <g fill="#0B0E16" stroke="#3A4462" stroke-width="5">
         <circle cx="268" cy="232" r="50"/><circle cx="658" cy="232" r="50"/>
       </g>
       <g fill="none" stroke="#8A93AD" stroke-width="4">
-        <circle cx="268" cy="232" r="26"/><circle cx="658" cy="232" r="26"/>
+        <circle cx="268" cy="232" r="30"/><circle cx="658" cy="232" r="30"/>
       </g>
+      <g stroke="#5B6584" stroke-width="5" stroke-linecap="round">
+        <path d="M268,204 L268,260 M240,232 L296,232 M248,212 L288,252 M288,212 L248,252"/>
+        <path d="M658,204 L658,260 M630,232 L686,232 M638,212 L678,252 M678,212 L638,252"/>
+      </g>
+      <g fill="#C9CFE2"><circle cx="268" cy="232" r="7"/><circle cx="658" cy="232" r="7"/></g>
     </svg>
     <div class="greet">
       <h1 id="hello">İyi yolculuklar, <b>Clio</b></h1>
